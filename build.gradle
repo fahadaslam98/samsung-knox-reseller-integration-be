@@ -1,0 +1,67 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.org'
+version = '0.0.1-SNAPSHOT'
+description = 'knox'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Web + Validation
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Security
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // OpenAPI/Swagger UI for API docs (force-align all springdoc modules to 2.7.0 for Spring 6.2/Boot 3.5 compatibility)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
+
+    constraints {
+        implementation('org.springdoc:springdoc-openapi-starter-common:2.7.0')
+        implementation('org.springdoc:springdoc-openapi-starter-webmvc-api:2.7.0')
+    }
+
+    // CSV parsing
+    implementation 'org.apache.commons:commons-csv:1.11.0'
+
+    // JWT library (JJWT)
+    implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+
+    // Actuator (optional, useful in integrations)
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'com.nimbusds:nimbus-jose-jwt:9.37'
+}
+
+// Ensure all "org.springdoc" artifacts use the same compatible version.
+configurations.all {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'org.springdoc') {
+            details.useVersion '2.7.0'
+            details.because 'Align springdoc with Spring Framework 6.2 (Spring Boot 3.5.x) to avoid NoSuchMethodError in ControllerAdviceBean'
+        }
+    }
+}
+
+// Ensure tests use JUnit Platform
+tasks.named('test') {
+    useJUnitPlatform()
+}
